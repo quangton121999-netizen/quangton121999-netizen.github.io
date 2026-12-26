@@ -2,47 +2,21 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-  <title>Điểm Danh Lớp 12A7</title>
+  <meta http-equiv="refresh" content="0; url=https://contractors-relating-craig-eliminate.trycloudflare.com">
+  <title>Đang chuyển hướng — Điểm Danh 12A7</title>
   <style>
-    body{margin:0;background:#0b111e;color:#e6eefc;font-family:-apple-system,sans-serif;padding:18px}
-    .box{max-width:640px;margin:0 auto;background:#121b2e;border:1px solid #243352;border-radius:14px;padding:16px}
-    h1{margin:0 0 8px;font-size:20px}
-    .muted{color:#94a6c7;font-size:13px;line-height:1.5}
-    pre{background:#0b111e;border:1px solid #243352;border-radius:10px;padding:12px;overflow:auto;font-size:12px;white-space:pre-wrap}
+    body{margin:0;background:#0b111e;color:#e6eefc;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}
+    .box{max-width:460px;background:#121b2e;border:1px solid #243352;border-radius:14px;padding:20px}
+    a{color:#60a5fa;word-break:break-all;font-weight:700}
   </style>
+  <script>window.location.replace("https://contractors-relating-craig-eliminate.trycloudflare.com");</script>
 </head>
 <body>
   <div class="box">
-    <h1>📋 ĐIỂM DANH LỚP 12A7</h1>
-    <div class="muted" id="st">Đang đọc Gist a1a4b108d906535f979e8477fbcd99bc...</div>
-    <pre id="out">Đang tải...</pre>
+    <h3>🔄 Đang mở Điểm Danh Lớp 12A7...</h3>
+    <p>Nếu trình duyệt không tự chuyển, bấm vào đây:</p>
+    <p><a href="https://contractors-relating-craig-eliminate.trycloudflare.com">https://contractors-relating-craig-eliminate.trycloudflare.com</a></p>
   </div>
-<script>
-const GIST_ID = "a1a4b108d906535f979e8477fbcd99bc";
-(async () => {
-  try {
-    const r = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {cache:"no-store"});
-    const j = await r.json();
-    const f = j.files && j.files["attendance.json"];
-    let txt = f && f.content;
-    if ((!txt || f.truncated) && f && f.raw_url) txt = await (await fetch(f.raw_url + "?t=" + Date.now(), {cache:"no-store"})).text();
-    const obj = JSON.parse(txt);
-    document.getElementById("st").textContent = "Cập nhật: " + (obj.updated_at || "N/A");
-    const days = ((obj.data || {}).payload || {}).days || {};
-    const keys = Object.keys(days).sort();
-    const last = keys[keys.length - 1];
-    const users = last ? Object.keys((days[last] || {}).users || {}) : [];
-    document.getElementById("out").textContent =
-      `Tuần: ${(obj.data && obj.data.meta && obj.data.meta.week_num) || "1"}\n` +
-      `Ngày: ${keys.join(", ") || "Chưa có"}\n` +
-      `Hôm nay (${last || "-"}): ${users.length} người`;
-  } catch (e) {
-    document.getElementById("st").textContent = "Lỗi tải Gist";
-    document.getElementById("out").textContent = String(e);
-  }
-})();
-</script>
 </body>
 </html>
