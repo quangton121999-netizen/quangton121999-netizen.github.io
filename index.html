@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-  <title>Điểm Danh 12A7 — TMQ</title>
+  <title>Điểm Danh Lớp 12A7 — TMQ</title>
   <style>
     :root{--bg:#0b111e;--card:#121b2e;--card2:#17223a;--line:#243352;--txt:#e6eefc;--muted:#94a6c7;--purple:#7c3aed;--blue:#0284c7;--green:#10b981}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px}
-    .wrap{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+    .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
     .title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     h1{margin:0;font-size:19px;font-weight:800}
@@ -24,6 +24,9 @@
     .sec-title{font-size:13px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#dbeafe;margin-bottom:10px}
     .search-row{display:flex;gap:8px}
     input{flex:1;background:#0d1526;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none}
+    .sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+    .sum-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+    .sum-box .k{font-size:10.5px;color:var(--muted)} .sum-box .v{font-size:16px;font-weight:800;margin-top:2px}
     .meter{display:inline-block;vertical-align:middle;width:130px;height:12px;background:#0a101d;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:0 4px}
     .meter>i{display:block;height:100%;background:#e2e8f0}
     .legend{color:var(--muted);font-size:12.5px;margin:8px 0 12px;line-height:1.5}
@@ -33,9 +36,9 @@
     .item:last-child{border-bottom:0}
     .item.hit{background:#1d4ed833;border-radius:8px;padding:6px 8px}
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;color:#cbd5e1}
-    .modal-bg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+    .modal-bg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
     .modal-bg.open{display:flex}
-    .modal{width:100%;max-width:600px;max-height:82vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .modal{width:100%;max-width:620px;max-height:84vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
     .modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .note-ro{font-size:12px;color:#fbbf24;background:#78350f33;border:1px solid #f59e0b55;padding:8px 10px;border-radius:9px;margin-bottom:10px}
   </style>
@@ -51,16 +54,16 @@
     <div class="live"><span class="dot"></span> TRỰC TIẾP</div>
     <div class="upd" id="updLine">Cập nhật: --:--:-- • Tự động đồng bộ theo thời gian thực</div>
     <div class="btns">
-      <button class="b-purple" onclick="openPanel('points')">🏆 Tính điểm cộng</button>
-      <button class="b-ghost" onclick="openPanel('matrix')">📅 Ma trận ngày</button>
-      <button class="b-blue" onclick="openPanel('control')">🔓 Bảng điều khiển</button>
+      <button type="button" class="b-purple" onclick="openPanel('points')">🏆 Tính điểm cộng</button>
+      <button type="button" class="b-ghost" onclick="openPanel('matrix')">📅 Ma trận ngày</button>
+      <button type="button" class="b-blue" onclick="openPanel('control')">🔓 Bảng điều khiển</button>
     </div>
   </div>
   <div class="card">
     <div class="sec-title">🔍 TRA CỨU / CHECK CÁ NHÂN (STT HOẶC TÊN)</div>
     <div class="search-row">
       <input id="q" placeholder="VD: 28, Hân, Ngân hoặc 1, 5, Thư..." oninput="renderAll()">
-      <button class="b-blue" onclick="renderAll()">🔍 Check</button>
+      <button type="button" class="b-blue" onclick="renderAll()">🔍 Check</button>
     </div>
     <div id="checkOut" class="upd"></div>
   </div>
@@ -68,42 +71,33 @@
 </div>
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closePanel()">
   <div class="modal">
-    <div class="modal-top"><b id="modalTitle">Bản ghi</b><button class="b-ghost" onclick="closePanel()">Đóng</button></div>
-    <div class="note-ro">Bản ghi chỉ-đọc: mọi lệnh /check, /lichsu, /diem, /cong, /tru, /end, /reset, /start dùng trên Telegram/Termux.</div>
+    <div class="modal-top"><b id="modalTitle">Bản ghi</b><button type="button" class="b-ghost" onclick="closePanel()">Đóng</button></div>
+    <div class="note-ro">Bản ghi chỉ-đọc: mọi thao tác thêm/xóa/miễn trừ/chốt sổ/chuyển tuần thực hiện trên Telegram/Termux.</div>
     <div id="modalBody" class="mono"></div>
   </div>
 </div>
 <script>
 const GIST_ID = "a1a4b108d906535f979e8477fbcd99bc";
-let ROOT = null, LAST_CYCLE = "";
+let ROOT = null;
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 function fold(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();}
 
 async function loadData(){
   try{
     const r = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`,{cache:"no-store"});
-    if(!r.ok) return;
     const j = await r.json();
-    const txt = j.files && j.files["attendance.json"] && j.files["attendance.json"].content;
-    if(!txt) return;
+    const f = j.files && j.files["attendance.json"];
+    let txt = f && f.content;
+    if((!txt || f.truncated) && f && f.raw_url){
+      txt = await (await fetch(f.raw_url + "?t=" + Date.now(),{cache:"no-store"})).text();
+    }
+    if(!txt) throw new Error("Gist rỗng");
     ROOT = JSON.parse(txt);
-    const meta = (ROOT.data && ROOT.data.meta) || {};
-    const days = (meta.day_order && meta.day_order.length) ? meta.day_order : Object.keys((ROOT.data && ROOT.data.payload && ROOT.data.payload.days) || {}).sort();
-    const cyc = `${meta.week_num || 1}|${days[0] || ""}|${days.length}`;
-    if(LAST_CYCLE && LAST_CYCLE !== cyc) document.getElementById("q").value = "";
-    LAST_CYCLE = cyc;
     renderAll();
   }catch(e){
     document.getElementById("updLine").textContent = "Lỗi tải: " + e.message;
+    document.getElementById("mainBoard").innerHTML = "<div class='mono'>Không đọc được attendance.json: " + esc(e.message) + "</div>";
   }
-}
-
-function calcScore(doneDays, totalDays, isEx){
-  if(isEx) return "Miễn";
-  if(totalDays >= 3 && doneDays >= 3) return "+1";
-  if(totalDays > 3 && doneDays >= 2) return "+0.5";
-  if(doneDays === 0 && totalDays >= 3) return "-10";
-  return "Chờ hết ngày 3";
 }
 
 function buildModel(data){
@@ -111,8 +105,9 @@ function buildModel(data){
   const exempt = new Set((meta.exempt || []).map(x=>String(x).trim()));
   const locks = meta.day_lock || {};
   const roster = data.roster || {};
-  const daysMap = (data.payload && data.payload.days) || {};
-  const dayKeys = (meta.day_order && meta.day_order.length) ? meta.day_order.slice() : Object.keys(daysMap).sort();
+  const payload = data.payload || {};
+  const daysMap = (payload.days && typeof payload.days === "object") ? payload.days : {};
+  const dayKeys = ((meta.day_order && meta.day_order.length) ? meta.day_order : Object.keys(daysMap)).slice().sort();
   const latestDay = dayKeys.length ? dayKeys[dayKeys.length-1] : null;
   const lockedToday = Boolean(latestDay && locks[latestDay]);
 
@@ -126,107 +121,98 @@ function buildModel(data){
   const students = stts.map(stt=>{
     const name = roster[stt] || ("HS " + stt);
     const isEx = exempt.has(stt);
-    let doneCount = 0, prefixStreak = 0, broken = false, dupCount = 0;
+    let doneCount = 0, dupCount = 0;
     const seq = [];
     for(const dk of dayKeys){
       const rec = ((daysMap[dk] && daysMap[dk].users) || {})[stt];
-      const ok = Boolean(rec && ((rec.total||0)>0 || (rec.rollcall||0)>0 || (rec.text||0)>0 || (rec.sticker||0)>0));
-      if(rec && (rec.rollcall||0) >= 2) dupCount += 1;
-      if(ok){ doneCount += 1; if(!broken) prefixStreak += 1; seq.push("✅"); }
-      else { broken = true; seq.push(locks[dk] ? "❌" : "⬜"); }
+      const ok = Boolean(rec && ((Number(rec.total||0)>0) || (Number(rec.rollcall||0)>0) || (Number(rec.text||0)>0) || (Number(rec.sticker||0)>0)));
+      if(rec && Number(rec.rollcall||0) >= 2) dupCount += 1;
+      if(ok){ doneCount += 1; seq.push("✅"); }
+      else { seq.push(locks[dk] ? "❌" : "⬜"); }
     }
     const latestRec = latestDay ? (((daysMap[latestDay] && daysMap[latestDay].users) || {})[stt]) : null;
-    const doneToday = Boolean(latestRec && ((latestRec.total||0)>0 || (latestRec.rollcall||0)>0 || (latestRec.text||0)>0 || (latestRec.sticker||0)>0));
-    const stageLabel = isEx ? "Miễn trừ"
-      : (dayKeys.length && doneCount >= dayKeys.length) ? `Đạt ${dayKeys.length}/${dayKeys.length} ngày`
-      : (prefixStreak === 0 && doneCount === 0) ? "Chưa nhắn ngày nào"
-      : `Đã nhắn ngày ${prefixStreak}`;
-    return {stt, name, isEx, doneCount, prefixStreak, dupCount, doneToday, seq, stageLabel, score: calcScore(doneCount, dayKeys.length, isEx)};
+    const doneToday = Boolean(latestRec && ((Number(latestRec.total||0)>0) || (Number(latestRec.rollcall||0)>0) || (Number(latestRec.text||0)>0) || (Number(latestRec.sticker||0)>0)));
+    const score = isEx ? "Miễn" : (dayKeys.length>=3 && doneCount>=3 ? "+1" : (dayKeys.length>3 && doneCount>=2 ? "+0.5" : (doneCount===0 && dayKeys.length>=3 ? "-10" : "Chờ")));
+    return {stt, name, isEx, doneCount, dupCount, doneToday, seq, score};
   });
   return {meta, dayKeys, latestDay, lockedToday, locks, students};
 }
 
-function openPanel(kind){
+window.openPanel = function(kind){
   const data = (ROOT && ROOT.data) || {};
-  const {meta, dayKeys, latestDay, lockedToday, locks, students} = buildModel(data);
+  const {meta, dayKeys, latestDay, lockedToday, students} = buildModel(data);
   const title = document.getElementById("modalTitle");
   const body = document.getElementById("modalBody");
   if(kind==="points"){
-    title.textContent = "🏆 Bảng ghi điểm cộng / trừ";
-    body.textContent = students.map(s=>`${s.stt.padStart(2,"0")}. ${s.name} | ${s.doneCount}/${dayKeys.length} ngày | ${s.score}`).join("\n");
+    title.textContent = "🏆 Bảng ghi điểm cộng / trừ (Chỉ xem)";
+    body.textContent = students.map(s=>`${s.stt.padStart(2,"0")}. ${s.name} | ${s.doneCount}/${dayKeys.length} ngày | ${s.score}`).join("\n") || "Chưa có dữ liệu.";
   }else if(kind==="matrix"){
     title.textContent = `📅 Ma trận Tuần ${meta.week_num || 1} (${lockedToday ? "🔒 Đã chốt sổ" : "🟢 Đang mở"})`;
     const hdr = "STT " + dayKeys.map(d=>d.slice(8,10)).join(" ");
     const lines = students.map(s=>`${s.stt.padStart(2,"0")}  ${s.seq.join("  ")}  ${s.name}`);
-    body.textContent = hdr + "\n" + lines.join("\n");
+    body.textContent = dayKeys.length ? (hdr + "\n" + lines.join("\n")) : "Chưa có ngày nào trong days.";
   }else{
-    title.textContent = "🔓 Bảng điều khiển (Trạng thái & Kho tuần)";
-    body.textContent = JSON.stringify({meta:data.meta||{},cmd_logs:(data.cmd_logs||[]).slice(-20)},null,2);
+    title.textContent = "🔓 Bảng điều khiển (Trạng thái & Log)";
+    body.textContent = JSON.stringify({source:data.source, week:meta.week_num, day_lock:meta.day_lock, exempt:meta.exempt, cmd_logs:(data.cmd_logs||[]).slice(-20)},null,2);
   }
   document.getElementById("modalBg").classList.add("open");
-}
-function closePanel(){document.getElementById("modalBg").classList.remove("open");}
+};
+window.closePanel = function(){ document.getElementById("modalBg").classList.remove("open"); };
 
 function renderAll(){
   if(!ROOT) return;
   const {meta, dayKeys, latestDay, lockedToday, students} = buildModel(ROOT.data || {});
   const wk = meta.week_num || "1";
   const dayDisp = latestDay ? `${latestDay.slice(8,10)}/${latestDay.slice(5,7)}` : "--/--";
-  const stateTag = lockedToday ? `🔒 Chốt sổ ${meta.day_lock[latestDay]}` : "🟢 Đang mở";
-  document.getElementById("updLine").textContent = `Cập nhật: ${ROOT.updated_at || ""} • Tự động đồng bộ theo thời gian thực • ${stateTag}`;
+  document.getElementById("updLine").textContent = `Cập nhật: ${ROOT.updated_at || ""} • Tự động đồng bộ theo thời gian thực${lockedToday ? " • 🔒 Đã chốt sổ" : ""}`;
 
   const terms = (document.getElementById("q").value || "").split(",").map(s=>fold(s.trim())).filter(Boolean);
   const checkOut = document.getElementById("checkOut");
   if(terms.length){
     const hits = students.filter(s=>terms.some(t=>s.stt===t || fold(s.name).includes(t)));
     checkOut.innerHTML = hits.length
-      ? hits.map(s=>`<div>• <b>${esc(s.stt.padStart(2,"0"))}. ${esc(s.name)}</b> — ${esc(s.stageLabel)} (Hôm nay: ${s.doneToday?"✅":(lockedToday?"❌":"⏳")} • Điểm: ${esc(s.score)})</div>`).join("")
+      ? hits.map(s=>`<div>• <b>${esc(s.stt.padStart(2,"0"))}. ${esc(s.name)}</b> (Hôm nay: ${s.doneToday?"✅":(lockedToday?"❌":"⏳")} • ${s.doneCount}/${dayKeys.length} ngày • Điểm: ${esc(s.score)})</div>`).join("")
       : "Không khớp STT hoặc tên nào.";
   }else checkOut.textContent = "";
 
   const active = students.filter(s=>!s.isEx);
-  const total = active.length || 41;
+  const total = active.length || 0;
   const doneNow = active.filter(s=>s.doneToday).length;
-  const pct = ((doneNow/total)*100).toFixed(1);
+  const pct = total ? ((doneNow/total)*100).toFixed(1) : "0.0";
 
-  const buckets = new Map();
-  const zeroList = [];
+  const buckets = new Map(), zeroList = [];
   for(const s of active){
     if(s.doneCount === 0) zeroList.push(s);
-    else {
-      if(!buckets.has(s.doneCount)) buckets.set(s.doneCount, []);
-      buckets.get(s.doneCount).push(s);
-    }
+    else { if(!buckets.has(s.doneCount)) buckets.set(s.doneCount, []); buckets.get(s.doneCount).push(s); }
   }
   const countsDesc = Array.from(buckets.keys()).sort((a,b)=>b-a);
   const dupList = students.filter(s=>s.dupCount > 0);
   const exList = students.filter(s=>s.isEx);
 
-  const renderGroup = (heading, arr, lineFn) => arr.length
+  const grp = (heading, arr, fn) => arr.length
     ? `<div class="grp"><div class="grp-h">${heading} (${arr.length} bạn):</div>` +
-      arr.map(s=>{
-        const hit = terms.some(t=>s.stt===t || fold(s.name).includes(t));
-        return `<div class="item ${hit?"hit":""}">• ${esc(s.stt.padStart(2,"0"))}. ${esc(s.name)} ${lineFn(s)}</div>`;
-      }).join("") + `</div>`
+      arr.map(s=>`<div class="item ${terms.some(t=>s.stt===t||fold(s.name).includes(t))?"hit":""}">• ${esc(s.stt.padStart(2,"0"))}. ${esc(s.name)} ${fn(s)}</div>`).join("") + `</div>`
     : "";
 
   let groupsHtml = "";
   for(const c of countsDesc){
-    groupsHtml += renderGroup(
-      c === dayKeys.length ? `🌟 ĐẠT ${c}/${dayKeys.length} NGÀY` : `📌 ĐẠT ${c}/${dayKeys.length} NGÀY`,
-      buckets.get(c),
-      s => `(Hôm nay: ${s.doneToday?"✅":(lockedToday?"❌":"⏳")} • ${s.stageLabel})`
-    );
+    groupsHtml += grp(`${c===dayKeys.length?"🌟":"📌"} ĐẠT ${c}/${dayKeys.length} NGÀY`, buckets.get(c), s=>`(Hôm nay: ${s.doneToday?"✅":(lockedToday?"❌":"⏳")})`);
   }
-  groupsHtml += renderGroup("⚠️ CHƯA TƯƠNG TÁC NGÀY NÀO", zeroList, s => `(${lockedToday?"❌ Vắng":"⏳ Chưa nhắn"} • ${s.score})`);
-  groupsHtml += renderGroup("🚫 CHẶN / TRÙNG 2 LẦN", dupList, s => `(Trùng ${s.dupCount} ngày)`);
-  groupsHtml += renderGroup("🛡️ DANH SÁCH MIỄN TRỪ", exList, () => `(Miễn điểm danh)`);
+  groupsHtml += grp("⚠️ CHƯA TƯƠNG TÁC NGÀY NÀO", zeroList, ()=>"");
+  groupsHtml += grp("🚫 CHẶN / TRÙNG 2 LẦN", dupList, s=>`(Trùng ${s.dupCount} ngày)`);
+  groupsHtml += grp("🛡️ DANH SÁCH MIỄN TRỪ", exList, ()=>"(Miễn điểm danh)");
 
   document.getElementById("mainBoard").innerHTML = `
     <div class="sec-title">📋 ĐIỂM DANH 12A7 — TUẦN ${esc(wk)} | NGÀY ${dayKeys.length} (${esc(dayDisp)})</div>
+    <div class="sum-grid">
+      <div class="sum-box"><div class="k">SĨ SỐ</div><div class="v">${total}</div></div>
+      <div class="sum-box"><div class="k">HÔM NAY</div><div class="v">${doneNow}</div></div>
+      <div class="sum-box"><div class="k">CHẶN 2 LẦN</div><div class="v">${dupList.length}</div></div>
+      <div class="sum-box"><div class="k">MIỄN TRỪ</div><div class="v">${exList.length}</div></div>
+    </div>
     <div class="bar-wrap">📊 Tiến độ hôm nay: <span class="meter"><i style="width:${Math.min(100,Number(pct))}%"></i></span> <b>${pct}%</b> (${doneNow}/${total} bạn)</div>
     <div class="legend">ⓘ Ký hiệu: ✅ Đã nhắn hôm nay | ⏳ Chưa nhắn hôm nay | ❌ Vắng (đã chốt sổ)</div>
-    ${groupsHtml}
+    ${groupsHtml || "<div class='upd'>Chưa có bản ghi ngày nào trong attendance.json.</div>"}
   `;
 }
 
