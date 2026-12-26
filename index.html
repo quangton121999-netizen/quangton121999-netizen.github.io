@@ -4,91 +4,188 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-  <title>Bảng Điểm Danh 12A7</title>
+  <title>Quản Lý Điểm Danh 12A7</title>
   <style>
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#0f172a;color:#f8fafc;padding:16px}
-    .wrap{max-width:1020px;margin:0 auto}
-    h1{margin:0 0 6px;font-size:22px}
-    .meta{color:#94a3b8;font-size:13px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .bar{display:flex;gap:8px;flex-wrap:wrap}
-    input,button{border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;padding:9px 12px;font-size:14px}
-    input{flex:1;min-width:200px}
-    button{cursor:pointer;background:#0284c7;border-color:#0284c7;font-weight:600}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;overflow:auto;margin-top:12px}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:8px 10px;border-bottom:1px solid #334155;text-align:left;white-space:nowrap}
-    th{color:#38bdf8;position:sticky;top:0;background:#1e293b}
-    pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#e2e8f0}
+    :root{--bg:#0b1220;--panel:#131d33;--panel2:#182542;--line:#263554;--text:#e5edf9;--muted:#93a4c3;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--info:#0284c7}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding:14px}
+    .wrap{max-width:1240px;margin:0 auto}
+    .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    h1{margin:0;font-size:20px}
+    .sub{color:var(--muted);font-size:12px;margin-top:2px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+    .stat .k{font-size:11px;color:var(--muted);text-transform:uppercase}
+    .stat .v{font-size:18px;font-weight:700;margin-top:2px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    input,select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px}
+    input{flex:1;min-width:190px}
+    button{background:var(--info);border-color:var(--info);font-weight:600;cursor:pointer}
+    .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:72vh}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+    th{position:sticky;top:0;background:var(--panel2);color:#7dd3fc;z-index:2}
+    tr:hover td{background:rgba(56,189,248,.06)}
+    .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600}
+    .p-ok{background:rgba(22,163,74,.2);color:#4ade80}
+    .p-warn{background:rgba(217,119,6,.22);color:#fbbf24}
+    .p-bad{background:rgba(220,38,38,.25);color:#f87171}
+    .p-ex{background:rgba(148,163,184,.22);color:#cbd5e1}
+    .cell-dup{background:rgba(220,38,38,.18);color:#fecaca;font-weight:600}
+    .cell-ok{color:#86efac}
+    pre{margin:0;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-word}
   </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Bảng Điểm Danh Lớp 12A7</h1>
-  <div class="meta">
-    <span id="status">Đang tải dữ liệu...</span>
-    <span id="summary"></span>
-  </div>
-  <div class="bar">
-    <input id="q" placeholder="Tìm tên / STT / trạng thái..." oninput="render()">
+  <div class="top">
+    <div>
+      <h1>Quản Lý Điểm Danh 12A7</h1>
+      <div class="sub" id="metaLine">Đang tải...</div>
+    </div>
     <button onclick="loadData()">Làm mới</button>
   </div>
-  <div class="card" id="view"></div>
+  <div class="stats" id="stats"></div>
+  <div class="controls">
+    <input id="q" placeholder="Tìm họ tên, STT, mã, ngày..." oninput="render()">
+    <select id="flt" onchange="render()">
+      <option value="all">Tất cả</option>
+      <option value="dup">Chặn / trùng 2 lần</option>
+      <option value="pending">Chưa đủ / Cần rà</option>
+      <option value="exempt">Miễn trừ</option>
+      <option value="ok">Đủ / OK</option>
+    </select>
+  </div>
+  <div class="box" id="tableWrap"></div>
 </div>
 <script>
 const GIST_ID = "a1a4b108d906535f979e8477fbcd99bc";
 let ROOT = null;
 
 async function loadData(){
-  const st = document.getElementById("status");
-  st.textContent = "Đang đồng bộ...";
+  document.getElementById("metaLine").textContent = "Đang đồng bộ Gist...";
   try{
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {cache:"no-store"});
-    const j = await res.json();
-    const txt = j.files && j.files["attendance.json"] && j.files["attendance.json"].content;
-    ROOT = txt ? JSON.parse(txt) : null;
-    st.textContent = "Cập nhật: " + ((ROOT && ROOT.updated_at) || "N/A");
+    const r = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {cache:"no-store"});
+    const j = await r.json();
+    const raw = j.files && j.files["attendance.json"] && j.files["attendance.json"].content;
+    ROOT = raw ? JSON.parse(raw) : null;
+    const wk = (ROOT && ROOT.data && ROOT.data.meta && ROOT.data.meta.week_num) || "";
+    document.getElementById("metaLine").textContent =
+      `Cập nhật: ${(ROOT && ROOT.updated_at) || "N/A"}` + (wk ? ` • Tuần ${wk}` : "");
     render();
   }catch(e){
-    st.textContent = "Lỗi tải dữ liệu: " + e.message;
+    document.getElementById("metaLine").textContent = "Lỗi tải: " + e.message;
   }
 }
 
-function findRows(payload){
+function extractStudents(payload){
   if(Array.isArray(payload)) return payload;
   if(payload && typeof payload === "object"){
-    for(const k of ["students","members","records","data","items","list"]){
+    for(const k of ["students","members","records","items","list","users"]){
       if(Array.isArray(payload[k]) && payload[k].length && typeof payload[k][0] === "object") return payload[k];
     }
-    const vals = Object.values(payload);
-    if(vals.length && vals.every(v => v && typeof v === "object" && !Array.isArray(v))){
-      return Object.entries(payload).map(([id, v]) => ({id, ...v}));
-    }
+    const entries = Object.entries(payload).filter(([,v]) => v && typeof v === "object" && !Array.isArray(v));
+    if(entries.length >= 3) return entries.map(([key,v]) => ({stt:key, ...v}));
   }
   return null;
 }
 
-function render(){
-  const q = (document.getElementById("q").value || "").toLowerCase().trim();
-  const el = document.getElementById("view");
-  const sum = document.getElementById("summary");
-  if(!ROOT || !ROOT.data){el.innerHTML="<p>Chưa có dữ liệu.</p>";return;}
-  const p = ROOT.data.payload;
-  const rows = findRows(p);
-  if(rows && rows.length){
-    const filtered = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
-    sum.textContent = `• Hiển thị ${filtered.length}/${rows.length} học sinh`;
-    const cols = Array.from(new Set(filtered.flatMap(x => Object.keys(x)))).slice(0, 14);
-    let h = "<table><thead><tr>" + cols.map(c=>`<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
-    for(const r of filtered){
-      h += "<tr>" + cols.map(c=>`<td>${esc(typeof r[c]==="object" ? JSON.stringify(r[c]) : (r[c] ?? ""))}</td>`).join("") + "</tr>";
+function isExempt(row, exemptList){
+  if(!Array.isArray(exemptList) || !exemptList.length) return false;
+  const set = new Set(exemptList.map(x => String(x).trim()));
+  return [row.id, row.uid, row.stt, row.ma, row.code, row.name, row.ho_ten, row.fullname]
+    .some(v => v !== undefined && v !== null && set.has(String(v).trim()));
+}
+
+function detectDup(row){
+  const dayMap = (row.days && typeof row.days === "object" && !Array.isArray(row.days)) ? row.days : null;
+  if(dayMap){
+    for(const v of Object.values(dayMap)){
+      if(Array.isArray(v) && v.length >= 2) return true;
+      if(typeof v === "number" && v >= 2) return true;
+      if(typeof v === "string" && (v.includes("x2") || v.includes("2 lần") || v.includes("chặn"))) return true;
     }
-    el.innerHTML = h + "</tbody></table>";
+  }
+  const s = JSON.stringify(row).toLowerCase();
+  return s.includes("chặn") || s.includes("duplicate") || s.includes("trùng") || s.includes("2 lần");
+}
+
+function render(){
+  const wrap = document.getElementById("tableWrap");
+  const stats = document.getElementById("stats");
+  if(!ROOT || !ROOT.data){wrap.innerHTML="<pre>Không có dữ liệu.</pre>";return;}
+  const meta = ROOT.data.meta || {};
+  const exempt = meta.exempt || [];
+  const rows = extractStudents(ROOT.data.payload);
+  if(!rows){
+    stats.innerHTML = "";
+    wrap.innerHTML = "<pre>" + esc(JSON.stringify(ROOT.data.payload, null, 2).slice(0, 30000)) + "</pre>";
     return;
   }
-  sum.textContent = "";
-  el.innerHTML = "<pre>" + esc(JSON.stringify(p, null, 2).slice(0, 20000)) + "</pre>";
+
+  const q = (document.getElementById("q").value || "").toLowerCase().trim();
+  const flt = document.getElementById("flt").value;
+
+  // Gom các cột ngày nếu có object days
+  const dayKeys = Array.from(new Set(rows.flatMap(r => (r.days && typeof r.days === "object" && !Array.isArray(r.days)) ? Object.keys(r.days) : []))).sort();
+  const baseKeys = Array.from(new Set(rows.flatMap(r => Object.keys(r).filter(k => k !== "days")))).slice(0, 7);
+
+  const enriched = rows.map((r, idx) => {
+    const ex = isExempt(r, exempt);
+    const dup = !ex && detectDup(r);
+    const rawStr = JSON.stringify(r).toLowerCase();
+    const pending = !ex && !dup && (rawStr.includes("⏳") || rawStr.includes("chưa") || rawStr.includes("thiếu") || rawStr.includes("vắng"));
+    return {r, idx: idx+1, ex, dup, pending};
+  });
+
+  const dupCount = enriched.filter(x => x.dup).length;
+  const penCount = enriched.filter(x => x.pending).length;
+  const exCount = enriched.filter(x => x.ex).length;
+  const okCount = enriched.length - dupCount - penCount - exCount;
+
+  stats.innerHTML = `
+    <div class="stat"><div class="k">Sĩ số</div><div class="v">${rows.length}</div></div>
+    <div class="stat"><div class="k">Đủ / OK</div><div class="v">${okCount}</div></div>
+    <div class="stat"><div class="k">Chặn 2 lần</div><div class="v">${dupCount}</div></div>
+    <div class="stat"><div class="k">Cần rà</div><div class="v">${penCount}</div></div>
+    <div class="stat"><div class="k">Miễn trừ</div><div class="v">${exCount}</div></div>
+    <div class="stat"><div class="k">Khóa ngày</div><div class="v">${Object.keys(meta.day_lock || {}).length}</div></div>
+  `;
+
+  const shown = enriched.filter(x => {
+    if(flt === "dup" && !x.dup) return false;
+    if(flt === "pending" && !x.pending) return false;
+    if(flt === "exempt" && !x.ex) return false;
+    if(flt === "ok" && (x.dup || x.pending || x.ex)) return false;
+    if(q && !JSON.stringify(x.r).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  let head = "<tr><th>#</th><th>Trạng thái</th>" + baseKeys.map(k => `<th>${esc(k)}</th>`).join("") + dayKeys.map(d => `<th>${esc(d)}</th>`).join("") + "</tr>";
+  let body = "";
+  for(const item of shown){
+    const badge = item.ex ? '<span class="pill p-ex">Miễn trừ</span>'
+      : item.dup ? '<span class="pill p-bad">Chặn 2 lần</span>'
+      : item.pending ? '<span class="pill p-warn">Cần rà</span>'
+      : '<span class="pill p-ok">OK</span>';
+    const baseCells = baseKeys.map(k => {
+      const v = item.r[k];
+      const txt = (v && typeof v === "object") ? JSON.stringify(v) : (v ?? "");
+      return `<td>${esc(txt)}</td>`;
+    }).join("");
+    const dm = (item.r.days && typeof item.r.days === "object") ? item.r.days : {};
+    const dayCells = dayKeys.map(d => {
+      const v = dm[d];
+      const isMulti = Array.isArray(v) ? v.length >= 2 : (typeof v === "number" && v >= 2);
+      const cls = isMulti ? "cell-dup" : (v ? "cell-ok" : "");
+      const txt = Array.isArray(v) ? v.join(", ") : (v ?? "—");
+      return `<td class="${cls}">${esc(txt)}</td>`;
+    }).join("");
+    body += `<tr><td>${item.idx}</td><td>${badge}</td>${baseCells}${dayCells}</tr>`;
+  }
+  wrap.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
-function esc(s){return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+function esc(s){return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 loadData();
 </script>
 </body>
