@@ -6,18 +6,19 @@
   <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
   <title>Bảng Điểm Danh 12A7</title>
   <style>
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#0f172a;color:#f8fafc;padding:18px}
-    .wrap{max-width:920px;margin:0 auto}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;background:#0f172a;color:#f8fafc;padding:16px}
+    .wrap{max-width:1020px;margin:0 auto}
     h1{margin:0 0 6px;font-size:22px}
-    .meta{color:#94a3b8;font-size:13px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .meta{color:#94a3b8;font-size:13px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .bar{display:flex;gap:8px;flex-wrap:wrap}
     input,button{border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;padding:9px 12px;font-size:14px}
     input{flex:1;min-width:200px}
     button{cursor:pointer;background:#0284c7;border-color:#0284c7;font-weight:600}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;overflow:auto;margin-top:12px}
-    table{width:100%;border-collapse:collapse;font-size:14px}
+    .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;overflow:auto;margin-top:12px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
     th,td{padding:8px 10px;border-bottom:1px solid #334155;text-align:left;white-space:nowrap}
     th{color:#38bdf8;position:sticky;top:0;background:#1e293b}
-    pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:13px;color:#e2e8f0}
+    pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#e2e8f0}
   </style>
 </head>
 <body>
@@ -25,55 +26,67 @@
   <h1>Bảng Điểm Danh Lớp 12A7</h1>
   <div class="meta">
     <span id="status">Đang tải dữ liệu...</span>
-    <button onclick="loadData(true)">Làm mới</button>
+    <span id="summary"></span>
   </div>
-  <input id="q" placeholder="Tìm tên / mã học sinh..." oninput="render()">
+  <div class="bar">
+    <input id="q" placeholder="Tìm tên / STT / trạng thái..." oninput="render()">
+    <button onclick="loadData()">Làm mới</button>
+  </div>
   <div class="card" id="view"></div>
 </div>
 <script>
 const GIST_ID = "a1a4b108d906535f979e8477fbcd99bc";
-let RAW_DATA = null;
+let ROOT = null;
 
-async function loadData(force=false){
+async function loadData(){
   const st = document.getElementById("status");
   st.textContent = "Đang đồng bộ...";
   try{
     const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {cache:"no-store"});
     const j = await res.json();
     const txt = j.files && j.files["attendance.json"] && j.files["attendance.json"].content;
-    RAW_DATA = txt ? JSON.parse(txt) : {updated_at:"Chưa có dữ liệu", data:{}};
-    st.textContent = "Cập nhật: " + (RAW_DATA.updated_at || "N/A");
+    ROOT = txt ? JSON.parse(txt) : null;
+    st.textContent = "Cập nhật: " + ((ROOT && ROOT.updated_at) || "N/A");
     render();
   }catch(e){
     st.textContent = "Lỗi tải dữ liệu: " + e.message;
   }
 }
 
+function findRows(payload){
+  if(Array.isArray(payload)) return payload;
+  if(payload && typeof payload === "object"){
+    for(const k of ["students","members","records","data","items","list"]){
+      if(Array.isArray(payload[k]) && payload[k].length && typeof payload[k][0] === "object") return payload[k];
+    }
+    const vals = Object.values(payload);
+    if(vals.length && vals.every(v => v && typeof v === "object" && !Array.isArray(v))){
+      return Object.entries(payload).map(([id, v]) => ({id, ...v}));
+    }
+  }
+  return null;
+}
+
 function render(){
   const q = (document.getElementById("q").value || "").toLowerCase().trim();
   const el = document.getElementById("view");
-  if(!RAW_DATA){el.innerHTML="<p>Chưa có dữ liệu.</p>";return;}
-  const d = RAW_DATA.data;
-
-  if(d && Array.isArray(d.rows) && Array.isArray(d.columns)){
-    const rows = d.rows.filter(r => !q || r.join(" ").toLowerCase().includes(q));
-    let h = "<table><thead><tr>" + d.columns.map(c=>`<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
-    for(const r of rows) h += "<tr>" + r.map(c=>`<td>${esc(c)}</td>`).join("") + "</tr>";
-    el.innerHTML = h + "</tbody></table>";
-    return;
-  }
-
-  const recs = Array.isArray(d) ? d : (d && Array.isArray(d.records) ? d.records : null);
-  if(recs && recs.length && typeof recs[0] === "object"){
-    const filtered = recs.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
-    const cols = Array.from(new Set(filtered.flatMap(x => Object.keys(x))));
+  const sum = document.getElementById("summary");
+  if(!ROOT || !ROOT.data){el.innerHTML="<p>Chưa có dữ liệu.</p>";return;}
+  const p = ROOT.data.payload;
+  const rows = findRows(p);
+  if(rows && rows.length){
+    const filtered = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+    sum.textContent = `• Hiển thị ${filtered.length}/${rows.length} học sinh`;
+    const cols = Array.from(new Set(filtered.flatMap(x => Object.keys(x)))).slice(0, 14);
     let h = "<table><thead><tr>" + cols.map(c=>`<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
-    for(const r of filtered) h += "<tr>" + cols.map(c=>`<td>${esc(r[c] ?? "")}</td>`).join("") + "</tr>";
+    for(const r of filtered){
+      h += "<tr>" + cols.map(c=>`<td>${esc(typeof r[c]==="object" ? JSON.stringify(r[c]) : (r[c] ?? ""))}</td>`).join("") + "</tr>";
+    }
     el.innerHTML = h + "</tbody></table>";
     return;
   }
-
-  el.innerHTML = "<pre>" + esc(JSON.stringify(d, null, 2)) + "</pre>";
+  sum.textContent = "";
+  el.innerHTML = "<pre>" + esc(JSON.stringify(p, null, 2).slice(0, 20000)) + "</pre>";
 }
 function esc(s){return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 loadData();
